@@ -5,12 +5,13 @@ import java.util.Optional;
 import bus.authservice.dtos.requests.RegisterRequest;
 import bus.authservice.dtos.responses.UserResponse;
 import bus.authservice.exceptions.ConflictException;
+import bus.authservice.exceptions.ForbiddenException;
 import bus.authservice.exceptions.ResourceNotFoundException;
 import bus.authservice.models.Role;
 import bus.authservice.models.User;
 import bus.authservice.repositories.UserRepo;
 import bus.authservice.services.UserService;
-import jakarta.ws.rs.ForbiddenException;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

@@ -10,7 +10,7 @@ import bus.authservice.models.User;
 import bus.authservice.repositories.RefreshTokenRepo;
 import bus.authservice.repositories.UserRepo;
 
-import jakarta.ws.rs.ForbiddenException;
+import bus.authservice.exceptions.ForbiddenException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
