@@ -11,7 +11,7 @@ spring:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:testJwt}
+    secret: ${JWT_SECRET:testJwt111111111111111111111111111111111111111111111111111111111111111111111111111111111}
 
   cloud:
     openfeign:

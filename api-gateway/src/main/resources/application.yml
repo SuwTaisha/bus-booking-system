@@ -14,9 +14,13 @@ spring:
               uri: lb://trip-service
               predicates:
                 - Path=/api/trip/**
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/auth/**
 app:
   jwt:
-    secret: ${JWT_SECRET:testJwt}
+    secret: ${JWT_SECRET:testJwt111111111111111111111111111111111111111111111111111111111111111111111111111111111}
     issuer: bus-auth-service
 
 server:
