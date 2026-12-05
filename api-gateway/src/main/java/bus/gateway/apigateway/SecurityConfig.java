@@ -24,7 +24,8 @@ import java.nio.charset.StandardCharsets;
 public class SecurityConfig {
 
     @Bean
-    SecurityWebFilterChain filterChain(ServerHttpSecurity http) {
+    SecurityWebFilterChain filterChain(ServerHttpSecurity http, JsonAuthenticationEntryPoint entryPoint,
+                                       JsonAccessDeniedHandler accessDeniedHandler) {
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(ex -> ex
@@ -37,8 +38,13 @@ public class SecurityConfig {
                         .pathMatchers("/api/route/**").hasRole("ADMIN")
                         .pathMatchers("/api/trip/**").hasAnyRole("ADMIN", "OPERATOR")
                         .anyExchange().authenticated())
-                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter())))
-                .build();
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint(entryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
+                .oauth2ResourceServer(o -> o
+                        .authenticationEntryPoint(entryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
+                        .jwt(j -> j.jwtAuthenticationConverter(jwtConverter()))).build();
     }
 
     @Bean
