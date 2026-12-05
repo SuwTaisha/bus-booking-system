@@ -16,27 +16,34 @@ public class UserHeaderFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        // xóa header client tự gửi để chống giả mạo
         ServerWebExchange clean = exchange.mutate().request(r -> r.headers(h -> {
             h.remove("X-User-Id");
             h.remove("X-User-Role");
         })).build();
 
         return ReactiveSecurityContextHolder.getContext()
-                .map(SecurityContext::getAuthentication)
-                .filter(a -> a instanceof JwtAuthenticationToken)
+                .flatMap(ctx -> Mono.justOrEmpty(ctx.getAuthentication()))
+                .filter(JwtAuthenticationToken.class::isInstance)
                 .cast(JwtAuthenticationToken.class)
-                .map(auth -> {
-                    Jwt jwt = auth.getToken();
-                    return clean.mutate().request(r -> r.headers(h -> {
-                        h.set("X-User-Id", jwt.getSubject());
-                        h.set("X-User-Role", jwt.getClaimAsString("role"));
-                    })).build();
-                })
+                .map(auth -> withIdentity(clean, auth.getToken()))
                 .defaultIfEmpty(clean)
                 .flatMap(chain::filter);
     }
 
+    private ServerWebExchange withIdentity(ServerWebExchange exchange, Jwt jwt) {
+        String userId = jwt.getSubject();
+        String role = jwt.getClaimAsString("role");
+        if (userId == null || role == null) {
+            return exchange;
+        }
+        return exchange.mutate().request(r -> r.headers(h -> {
+            h.set("X-User-Id", userId);
+            h.set("X-User-Role", role);
+        })).build();
+    }
+
     @Override
-    public int getOrder() { return -1; }
+    public int getOrder() {
+        return -1;
+    }
 }

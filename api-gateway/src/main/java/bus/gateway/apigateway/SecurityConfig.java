@@ -33,6 +33,7 @@ public class SecurityConfig {
                         .pathMatchers("/actuator/health").permitAll()
                         // Role-Based
                         .pathMatchers(HttpMethod.GET, "/api/route/**", "/api/trip/**").permitAll()
+                        .pathMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
                         .pathMatchers("/api/route/**").hasRole("ADMIN")
                         .pathMatchers("/api/trip/**").hasAnyRole("ADMIN", "OPERATOR")
                         .anyExchange().authenticated())
